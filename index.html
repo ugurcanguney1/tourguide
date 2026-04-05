@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>Tur Rehberi Pro</title>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#2563eb"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="TurRehberi"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#f4f3ef;--sur:#fff;--sur2:#f8f7f3;--bor:#e8e6df;--bor2:#d4d1c8;
+  --tx:#1a1917;--tx2:#6b6860;--tx3:#9c9a94;
+  --bl:#2563eb;--bl-l:#eff6ff;--bl-d:#1d4ed8;
+  --gr:#16a34a;--gr-l:#dcfce7;
+  --am:#d97706;--am-l:#fef3c7;
+  --rd:#dc2626;--rd-l:#fee2e2;
+  --pu:#9333ea;--pu-l:#f3e8ff;
+  --or:#ea580c;--or-l:#ffedd5;
+  --r:12px;--rs:8px;--rl:16px;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shm:0 4px 16px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.04);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#111110;--sur:#1c1b19;--sur2:#242320;--bor:#2e2d29;--bor2:#3d3c37;
+  --tx:#f5f4f0;--tx2:#a8a59e;--tx3:#6b6860;
+  --bl:#3b82f6;--bl-l:#1e3a5f;--bl-d:#60a5fa;
+  --gr:#22c55e;--gr-l:#14532d;
+  --am:#f59e0b;--am-l:#451a03;
+  --rd:#ef4444;--rd-l:#450a0a;
+  --pu:#a855f7;--pu-l:#3b0764;
+  --or:#f97316;--or-l:#431407;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:1rem;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom));max-width:960px;margin:0 auto;font-size:14px;line-height:1.5}
+.screen{display:none}.screen.active{display:block}
+
+/* ── AUTH ── */
+.auth-wrap{display:flex;align-items:center;justify-content:center;min-height:92vh;padding:1rem}
+.auth-card{background:var(--sur);border:1px solid var(--bor);border-radius:var(--rl);padding:2rem;width:100%;max-width:380px;box-shadow:var(--shm)}
+.auth-logo{width:48px;height:48px;background:var(--bl);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 1rem}
+.auth-card h1{font-size:22px;font-weight:600;text-align:center;margin-bottom:.2rem;letter-spacing:-.3px}
+.auth-card .sub{font-size:13px;color:var(--tx2);text-align:center;margin-bottom:1.5rem}
+.auth-tabs{display:flex;background:var(--sur2);border-radius:var(--rs);padding:3px;gap:3px;margin-bottom:1.25rem}
+.auth-tab{flex:1;padding:7px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:var(--tx2);border:none;border-radius:6px;transition:all .15s;font-family:inherit}
+.auth-tab.active{background:var(--sur);color:var(--tx);box-shadow:var(--sh)}
+.field{margin-bottom:12px}
+.field label{font-size:12px;color:var(--tx2);display:block;margin-bottom:5px;font-weight:500}
+.field input{width:100%;height:42px;padding:0 14px;font-size:14px;border:1.5px solid var(--bor);border-radius:var(--rs);background:var(--sur);color:var(--tx);font-family:inherit;transition:border-color .15s}
+.field input:focus{outline:none;border-color:var(--bl)}
+.auth-btn{width:100%;height:44px;background:var(--bl);color:#fff;border:none;border-radius:var(--rs);font-size:14px;font-weight:600;cursor:pointer;margin-top:8px;font-family:inherit;transition:background .15s}
+.auth-btn:hover{background:var(--bl-d)}
+.auth-btn:disabled{opacity:.5;cursor:not-allowed}
+.auth-err{color:var(--rd);font-size:12px;text-align:center;margin-top:8px;min-height:16px}
+.auth-ok{color:var(--gr);font-size:12px;text-align:center;margin-top:8px;min-height:16px}
+
+/* ── TOP BAR ── */
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;padding-top:.75rem}
+.top-bar h1{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.user-badge{font-size:12px;background:var(--bl-l);color:var(--bl);padding:4px 12px;border-radius:20px;font-weight:600}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--rd);display:inline-block;transition:background .3s}
+.sync-dot.on{background:var(--gr)}
+.sync-txt{font-size:11px;color:var(--tx3)}
+.icon-btn{font-size:12px;color:var(--tx2);background:var(--sur);border:1.5px solid var(--bor);border-radius:var(--rs);padding:4px 12px;cursor:pointer;height:30px;font-family:inherit;font-weight:500;transition:all .15s}
+.icon-btn:hover{background:var(--sur2)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:6px;margin-bottom:1.25rem;flex-wrap:wrap}
+.tab{padding:6px 14px;font-size:13px;font-weight:500;border:1.5px solid var(--bor);border-radius:20px;cursor:pointer;background:var(--sur);color:var(--tx2);transition:all .15s;font-family:inherit}
+.tab:hover{border-color:var(--bor2);color:var(--tx)}
+.tab.active{background:var(--bl);color:#fff;border-color:var(--bl)}
+
+/* ── STATUS ── */
+.status{font-size:12px;padding:8px 14px;border-radius:var(--rs);margin-bottom:1rem;display:none;font-weight:500}
+.status.show{display:block}
+.status.ok{background:var(--gr-l);color:var(--gr)}
+.status.err{background:var(--rd-l);color:var(--rd)}
+.status.info{background:var(--bl-l);color:var(--bl)}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+input,select,textarea{font-family:'DM Sans',system-ui,sans-serif}
+input,select{width:100%;height:40px;padding:0 12px;font-size:13px;border:1.5px solid var(--bor);border-radius:var(--rs);background:var(--sur);color:var(--tx);transition:border-color .15s}
+input:focus,select:focus{outline:none;border-color:var(--bl)}
+textarea{width:100%;padding:10px 12px;font-size:13px;border:1.5px solid var(--bor);border-radius:var(--rs);background:var(--sur);color:var(--tx);resize:vertical;min-height:80px;transition:border-color .15s}
+textarea:focus{outline:none;border-color:var(--bl)}
+button{height:36px;padding:0 16px;font-size:13px;font-weight:500;border:1.5px solid var(--bor);border-radius:var(--rs);background:var(--sur);color:var(--tx);cursor:pointer;font-family:inherit;transition:all .15s}
+button:hover{background:var(--sur2)}
+.add-btn{background:var(--bl);color:#fff;border-color:var(--bl)}
+.add-btn:hover{background:var(--bl-d);border-color:var(--bl-d)}
+.add-btn:disabled{opacity:.5;cursor:not-allowed}
+.save-btn{background:var(--bl);color:#fff;border-color:var(--bl)}
+.save-btn:hover{background:var(--bl-d)}
+.cancel-btn{background:var(--sur);color:var(--tx2)}
+.sec-title{font-size:12px;font-weight:600;margin:1.25rem 0 .75rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;justify-content:space-between}
+
+/* ── STATS ── */
+.stats{display:grid;gap:10px;margin:1.25rem 0}
+.stats-2{grid-template-columns:repeat(2,1fr)}
+.stats-3{grid-template-columns:repeat(3,1fr)}
+.stats-4{grid-template-columns:repeat(2,1fr)}
+.sc{border-radius:var(--r);padding:14px 16px;border:1.5px solid var(--bor);background:var(--sur);cursor:default}
+.sc.clickable{cursor:pointer;transition:all .15s}
+.sc.clickable:hover{transform:translateY(-1px);box-shadow:var(--shm)}
+.sc.green{background:var(--gr-l);border-color:var(--gr)}
+.sc.blue{background:var(--bl-l);border-color:var(--bl)}
+.sc.amber{background:var(--am-l);border-color:var(--am)}
+.sc.red{background:var(--rd-l);border-color:var(--rd)}
+.sc.purple{background:var(--pu-l);border-color:var(--pu)}
+.sc.orange{background:var(--or-l);border-color:var(--or)}
+.sc-label{font-size:11px;font-weight:600;color:var(--tx2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.sc-val{font-size:18px;font-weight:600;letter-spacing:-.5px;line-height:1.2}
+.sc.green .sc-val{color:var(--gr)}.sc.blue .sc-val{color:var(--bl)}.sc.amber .sc-val{color:var(--am)}.sc.red .sc-val{color:var(--rd)}.sc.purple .sc-val{color:var(--pu)}.sc.orange .sc-val{color:var(--or)}
+.sc-hint{font-size:10px;opacity:.6;margin-top:4px}
+
+/* ── CALENDAR ── */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-title{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.cal-nav{display:flex;gap:6px}
+.cal-nav button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;font-size:16px;border-radius:var(--rs)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.day-lbl{text-align:center;font-size:11px;font-weight:600;color:var(--tx3);padding:5px 0;letter-spacing:.3px}
+.day-cell{border-radius:var(--rs);padding:5px 3px;min-height:56px;border:1.5px solid var(--bor);font-size:11px;background:var(--sur);transition:border-color .15s;overflow:hidden}
+.day-cell.empty{border-color:transparent;background:transparent}
+.day-cell.today{border-color:var(--bl);background:var(--bl-l)}
+.day-cell.has-tour{background:var(--sur2)}
+.day-cell.selected{border-color:var(--bl);border-width:2px;background:var(--bl-l)}
+.day-cell.clickable{cursor:pointer}
+.day-cell.clickable:hover{border-color:var(--bor2)}
+.day-num{font-size:12px;font-weight:600;margin-bottom:3px;color:var(--tx)}
+.day-cell.today .day-num{color:var(--bl)}
+.tour-pip{font-size:9px;padding:1px 3px;border-radius:4px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:500;display:block}
+
+/* ── TOUR ITEMS ── */
+.tour-item{border:1.5px solid var(--bor);border-radius:var(--r);margin-bottom:10px;background:var(--sur);overflow:hidden;box-shadow:var(--sh);transition:box-shadow .15s}
+.tour-item:hover{box-shadow:var(--shm)}
+.tour-item-hd{display:flex;align-items:flex-start;gap:12px;padding:12px 14px}
+.tour-bar{width:4px;border-radius:4px;align-self:stretch;flex-shrink:0;min-height:20px}
+.tour-info{flex:1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tour-name{font-weight:600;font-size:14px;letter-spacing:-.1px;width:100%}
+.tour-meta{color:var(--tx2);font-size:12px;background:var(--sur2);padding:2px 8px;border-radius:20px;border:1px solid var(--bor)}
+.tour-content{color:var(--tx2);font-size:12px;width:100%;line-height:1.6;padding-top:2px}
+.item-acts{display:flex;gap:4px;flex-shrink:0}
+.edit-btn{width:28px;height:28px;padding:0;border:1.5px solid var(--bor);background:var(--sur);color:var(--tx2);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:var(--rs);transition:all .15s}
+.edit-btn:hover{background:var(--bl-l);border-color:var(--bl);color:var(--bl)}
+.del-btn{width:28px;height:28px;padding:0;border:none;background:none;color:var(--tx3);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:var(--rs);transition:all .15s;line-height:1}
+.del-btn:hover{background:var(--rd-l);color:var(--rd)}
+.pay-bar{display:flex;gap:6px;padding:10px 14px;border-top:1.5px solid var(--bor);flex-wrap:wrap;align-items:center;background:var(--sur2)}
+.ptog{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;border:1.5px solid var(--bor);background:var(--sur);cursor:pointer;font-size:12px;font-weight:500;color:var(--tx2);user-select:none;transition:all .15s;flex-shrink:0;line-height:1;white-space:nowrap;font-family:inherit}
+.ptog:hover{border-color:var(--bor2);color:var(--tx)}
+.ptog.pay-on{border-color:var(--gr);background:var(--gr-l);color:var(--gr)}
+.ptog.com-on{border-color:var(--or);background:var(--or-l);color:var(--or)}
+.ptog .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+/* ── INCOME ITEMS ── */
+.income-item{border:1.5px solid var(--bor);border-radius:var(--r);margin-bottom:8px;background:var(--sur);box-shadow:var(--sh);padding:12px 14px}
+.income-row{display:flex;align-items:flex-start;gap:10px;width:100%}
+.income-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.income-info{flex:1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.income-amt{font-weight:600;font-size:15px;letter-spacing:-.2px}
+.income-meta{color:var(--tx2);font-size:12px}
+.income-tour{font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:var(--bl-l);color:var(--bl)}
+.income-tog-row{padding-top:8px;margin-top:8px;border-top:1px solid var(--bor)}
+
+/* ── MODAL ── */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem;backdrop-filter:blur(2px)}
+.modal{background:var(--sur);border:1.5px solid var(--bor);border-radius:var(--rl);padding:1.5rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;box-shadow:var(--shm)}
+.modal h2{font-size:16px;font-weight:600;margin-bottom:1rem;letter-spacing:-.2px}
+.modal-acts{display:flex;gap:8px;margin-top:1rem;justify-content:flex-end}
+
+/* ── PENDING LIST ── */
+.pend-list{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto}
+.pend-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--sur2);border:1.5px solid var(--bor);border-radius:var(--rs)}
+.pend-info{flex:1}
+.pend-name{font-weight:600;font-size:13px;margin-bottom:2px}
+.pend-meta{font-size:12px;color:var(--tx2)}
+.pend-price{font-size:13px;font-weight:600;color:var(--rd);flex-shrink:0}
+.pend-btn{flex-shrink:0;height:auto;padding:5px 10px;font-size:11px;border-color:var(--gr);color:var(--gr);background:var(--gr-l)}
+.pend-btn:hover{background:var(--gr);color:#fff}
+
+/* ── SUMMARY ── */
+.year-sel{display:flex;align-items:center;gap:8px;margin-bottom:1rem}
+.year-sel button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;font-size:16px;border-radius:var(--rs);flex-shrink:0}
+.year-lbl{font-size:16px;font-weight:600;letter-spacing:-.3px;min-width:60px;text-align:center}
+.all-btn{font-size:12px;padding:4px 12px;border-radius:20px;height:28px;color:var(--tx2)}
+.all-btn.active{background:var(--bl);color:#fff;border-color:var(--bl)}
+
+/* ── MONTHLY ── */
+.month-card{background:var(--sur);border:1.5px solid var(--bor);border-radius:var(--r);padding:14px;margin-bottom:8px;box-shadow:var(--sh)}
+.month-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.month-title{font-size:13px;font-weight:600;color:var(--tx)}
+.month-sub{font-size:12px;color:var(--tx2)}
+.month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.month-stat{text-align:center;background:var(--sur2);border-radius:var(--rs);padding:8px;border:1px solid var(--bor)}
+.month-stat-lbl{font-size:10px;font-weight:600;color:var(--tx3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.month-stat-val{font-size:13px;font-weight:600}
+.month-total{text-align:right;font-size:12px;font-weight:600;color:var(--bl);margin-top:8px}
+
+/* ── CURRENCY ── */
+.cur-widget{background:var(--sur);border:1.5px solid var(--bor);border-radius:var(--r);padding:14px 16px;margin-bottom:1rem;box-shadow:var(--sh)}
+.cur-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.cur-row{background:var(--sur2);border:1px solid var(--bor);border-radius:var(--rs);padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.cur-pair{font-size:12px;font-weight:600;color:var(--tx2)}
+.cur-rate{font-size:14px;font-weight:600}
+.cur-conv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cur-conv input{width:100px;height:34px;flex-shrink:0}
+.cur-conv select{width:80px;height:34px;flex-shrink:0}
+.cur-result{font-size:15px;font-weight:600;color:var(--bl)}
+.cur-upd{font-size:11px;color:var(--tx3);text-align:right;margin-top:6px}
+
+/* ── PROFILE ── */
+.profile-card{background:var(--sur);border:1.5px solid var(--bor);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--sh)}
+.profile-card h2{font-size:15px;font-weight:600;margin-bottom:1rem;letter-spacing:-.2px}
+
+/* ── MISC ── */
+.empty-msg{color:var(--tx3);font-size:13px;text-align:center;padding:2rem 0}
+.install-ban{background:var(--bl-l);border:1.5px solid var(--bl);border-radius:var(--r);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:1rem;font-size:13px;color:var(--bl)}
+.install-ban button{background:var(--bl);color:#fff;border:none;border-radius:var(--rs);padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;height:auto;flex-shrink:0;font-family:inherit}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .2s ease}
+@media(max-width:500px){.form-grid{grid-template-columns:1fr 1fr}.top-bar h1{font-size:16px}.stats-3{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="install-ban" id="install-ban" style="display:none">
+  <span>📱 Ana ekrana ekleyerek uygulama gibi kullan!</span>
+  <button onclick="triggerInstall()">Ekle</button>
+  <button onclick="document.getElementById('install-ban').style.display='none'" style="background:none;border:none;color:var(--bl);font-size:18px;cursor:pointer;padding:0;height:auto">×</button>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-ov" id="edit-modal" style="display:none">
+  <div class="modal">
+    <h2>Turu Düzenle</h2>
+    <div class="form-grid">
+      <input id="e-name" placeholder="Tur adı"/>
+      <input id="e-start" type="date"/>
+      <input id="e-end" type="date"/>
+      <input id="e-pax" type="number" placeholder="Kişi sayısı" min="1"/>
+      <input id="e-price" type="number" placeholder="Fiyat"/>
+      <select id="e-currency"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select>
+    </div>
+    <textarea id="e-content" placeholder="Tur içeriği" style="margin-bottom:8px"></textarea>
+    <input id="e-notes" placeholder="Notlar"/>
+    <div class="modal-acts">
+      <button class="cancel-btn" onclick="closeEditModal()">İptal</button>
+      <button class="save-btn" id="save-edit-btn" onclick="saveEdit()">Kaydet</button>
+    </div>
+    <div class="auth-err" id="edit-err" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<!-- PENDING MODAL -->
+<div class="modal-ov" id="pend-modal" style="display:none">
+  <div class="modal">
+    <h2 id="pend-title">Bekleyen Ödemeler</h2>
+    <div class="pend-list" id="pend-list"></div>
+    <div class="modal-acts">
+      <button class="save-btn" onclick="document.getElementById('pend-modal').style.display='none'">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="screen-auth" class="screen active">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">🗺️</div>
+      <h1>Tur Rehberi Pro</h1>
+      <p class="sub">Türkiye'nin tur rehberi platformu</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuth('login')">Giriş Yap</button>
+        <button class="auth-tab" onclick="switchAuth('register')">Kayıt Ol</button>
+      </div>
+      <div id="auth-login">
+        <div class="field"><label>E-posta</label><input id="l-email" type="email" placeholder="ornek@mail.com"/></div>
+        <div class="field"><label>Şifre</label><input id="l-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+        <button class="auth-btn" id="login-btn" onclick="doLogin()">Giriş Yap</button>
+        <div class="auth-err" id="login-err"></div>
+      </div>
+      <div id="auth-register" style="display:none">
+        <div class="field"><label>Ad Soyad</label><input id="r-name" type="text" placeholder="Adınız Soyadınız"/></div>
+        <div class="field"><label>Şehir</label><input id="r-city" type="text" placeholder="İstanbul"/></div>
+        <div class="field"><label>E-posta</label><input id="r-email" type="email" placeholder="ornek@mail.com"/></div>
+        <div class="field"><label>Şifre</label><input id="r-pass" type="password" placeholder="En az 6 karakter" onkeydown="if(event.key==='Enter')doRegister()"/></div>
+        <button class="auth-btn" id="reg-btn" onclick="doRegister()">Kayıt Ol</button>
+        <div class="auth-err" id="reg-err"></div>
+        <div class="auth-ok" id="reg-ok"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="screen-app" class="screen">
+  <div class="top-bar">
+    <h1>🗺️ Tur Rehberi Pro</h1>
+    <div class="top-right">
+      <span class="sync-dot" id="sync-dot"></span>
+      <span class="sync-txt" id="sync-txt">Bağlanıyor...</span>
+      <span class="user-badge" id="user-badge">...</span>
+      <button class="icon-btn" onclick="showScreen('profile')">Profil</button>
+      <button class="icon-btn" onclick="doLogout()">Çıkış</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-tours" onclick="switchTab('tours')">🗓 Turlarım</div>
+    <div class="tab" id="tab-add" onclick="switchTab('add')">+ Tur Ekle</div>
+    <div class="tab" id="tab-tips" onclick="switchTab('tips')">💰 Bahşişler</div>
+    <div class="tab" id="tab-commissions" onclick="switchTab('commissions')">🤝 Komisyonlar</div>
+    <div class="tab" id="tab-summary" onclick="switchTab('summary')">📊 Özet</div>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <!-- TOURS -->
+  <div id="sec-tours">
+    <div class="stats stats-3">
+      <div class="sc"><div class="sc-label">Toplam Tur</div><div class="sc-val" id="st-total">0</div></div>
+      <div class="sc blue"><div class="sc-label">Dolu Gün</div><div class="sc-val" id="st-days">0</div></div>
+      <div class="sc amber"><div class="sc-label">Kalan Dolu Gün</div><div class="sc-val" id="st-remain">0</div></div>
+    </div>
+    <div class="cal-header">
+      <div class="cal-title" id="cal-title"></div>
+      <div class="cal-nav">
+        <button onclick="changeMonth(-1)">‹</button>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div id="cal-detail" style="display:none;margin-top:10px"></div>
+    <div class="sec-title" style="margin-top:1.5rem">
+      <span>Turlarım</span>
+      <div style="display:flex;gap:4px">
+        <button class="tab active" id="tv-all" style="padding:3px 10px;font-size:11px;height:auto" onclick="setTV('all')">Tümü</button>
+        <button class="tab" id="tv-month" style="padding:3px 10px;font-size:11px;height:auto" onclick="setTV('month')">Bu Ay</button>
+        <button class="tab" id="tv-year" style="padding:3px 10px;font-size:11px;height:auto" onclick="setTV('year')">Bu Yıl</button>
+      </div>
+    </div>
+    <div id="tours-list"></div>
+  </div>
+
+  <!-- ADD TOUR -->
+  <div id="sec-add" style="display:none">
+    <div class="sec-title">Yeni Tur Ekle</div>
+    <div class="form-grid">
+      <input id="f-name" placeholder="Tur adı"/>
+      <input id="f-start" type="date" onchange="onStartChange()"/>
+      <input id="f-end" type="date"/>
+      <input id="f-pax" type="number" placeholder="Kişi sayısı" min="1"/>
+      <input id="f-price" type="number" placeholder="Fiyat"/>
+      <select id="f-currency"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select>
+    </div>
+    <textarea id="f-content" placeholder="Tur içeriği (güzergah, aktiviteler...)" style="margin-bottom:8px"></textarea>
+    <input id="f-notes" placeholder="Notlar" style="margin-bottom:8px"/>
+    <button class="add-btn" id="add-btn" onclick="addTour()">+ Tur Ekle</button>
+  </div>
+
+  <!-- TIPS -->
+  <div id="sec-tips" style="display:none">
+    <div class="sec-title">Bahşiş Ekle</div>
+    <div class="form-grid">
+      <input id="t-amount" type="number" placeholder="Miktar" min="0" step="0.01"/>
+      <select id="t-currency"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select>
+      <select id="t-tour" onchange="autoTipDate()"><option value="">Tura bağla (opsiyonel)</option></select>
+      <input id="t-date" type="date" placeholder="Tarih"/>
+    </div>
+    <input id="t-note" placeholder="Not" style="margin-bottom:8px"/>
+    <button class="add-btn" id="add-tip-btn" onclick="addTip()">+ Bahşiş Ekle</button>
+    <div class="sec-title" style="margin-top:1.25rem"><span>Bahşişlerim</span></div>
+    <div id="tips-list"></div>
+  </div>
+
+  <!-- COMMISSIONS -->
+  <div id="sec-commissions" style="display:none">
+    <div class="sec-title">Komisyon Ekle</div>
+    <div class="form-grid">
+      <input id="c-amount" type="number" placeholder="Miktar" min="0" step="0.01"/>
+      <select id="c-currency"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select>
+      <select id="c-tour" onchange="autoComDate()"><option value="">Tura bağla (opsiyonel)</option></select>
+      <input id="c-source" placeholder="Kaynak (restoran, otel...)"/>
+    </div>
+    <input id="c-note" placeholder="Not" style="margin-bottom:8px"/>
+    <button class="add-btn" id="add-com-btn" onclick="addCommission()">+ Komisyon Ekle</button>
+    <div class="sec-title" style="margin-top:1.25rem"><span>Komisyonlarım</span></div>
+    <div id="commissions-list"></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div id="sec-summary" style="display:none">
+    <div class="year-sel">
+      <button onclick="changeYear(-1)">‹</button>
+      <div class="year-lbl" id="year-lbl">2026</div>
+      <button onclick="changeYear(1)">›</button>
+      <button class="all-btn tab" id="all-btn" onclick="toggleAllYears()">Tümü</button>
+    </div>
+    <div class="sec-title">Genel Özet</div>
+    <div id="sum-stats"></div>
+    <div class="sec-title" style="margin-top:1.25rem">Döviz Kurları</div>
+    <div class="cur-widget">
+      <div class="cur-grid" id="cur-grid"><span style="font-size:13px;color:var(--tx3)">Yükleniyor...</span></div>
+      <div class="cur-conv">
+        <input id="cv-amt" type="number" value="100" oninput="updateConv()"/>
+        <select id="cv-from" onchange="updateConv()"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select>
+        <span style="color:var(--tx2);font-weight:500">→</span>
+        <select id="cv-to" onchange="updateConv()"><option value="TRY">TRY</option><option>EUR</option><option>USD</option><option>GBP</option></select>
+        <span class="cur-result" id="cv-result">—</span>
+      </div>
+      <div class="cur-upd" id="cur-upd"></div>
+    </div>
+    <div class="sec-title">Aylık Özet</div>
+    <div id="monthly-list"></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="screen-profile" class="screen">
+  <div class="top-bar"><h1>Profilim</h1><button class="icon-btn" onclick="showScreen('app')">← Geri</button></div>
+  <div class="profile-card">
+    <h2>Bilgilerimi Güncelle</h2>
+    <div class="field"><label>Ad Soyad</label><input id="p-name" placeholder="Adınız Soyadınız"/></div>
+    <div class="field"><label>Şehir</label><input id="p-city" placeholder="İstanbul"/></div>
+    <button class="save-btn" onclick="saveProfile()">Kaydet</button>
+    <div class="auth-ok" id="prof-ok"></div><div class="auth-err" id="prof-err"></div>
+  </div>
+  <div class="profile-card">
+    <h2>Şifre Değiştir</h2>
+    <div class="field"><label>Yeni Şifre</label><input id="p-pass" type="password" placeholder="En az 6 karakter"/></div>
+    <button class="save-btn" onclick="changePass()">Şifreyi Güncelle</button>
+    <div class="auth-ok" id="pass-ok"></div><div class="auth-err" id="pass-err"></div>
+  </div>
+</div>
+
+<script>
+const SB_URL='https://rokglwozupzjhxacdpvf.supabase.co';
+const SB_KEY='sb_publishable_mtjSzV7MGejRUfbzgvNr1w_5MinC3ne';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+
+const COLORS=['#2563eb','#16a34a','#dc2626','#9333ea','#ea580c','#0891b2','#ca8a04','#db2777','#0d9488','#7c3aed'];
+let user=null,profile=null,tours=[],tips=[],coms=[],activeTab='tours';
+let viewYear=new Date().getFullYear(),viewMonth=new Date().getMonth();
+let selTourId=null,editId=null,toursView='all',sumYear=new Date().getFullYear(),showAll=false;
+let rates={};
+const today=new Date();
+
+// ── PWA ──────────────────────────────────────────────
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('install-ban').style.display='flex';});
+function triggerInstall(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}document.getElementById('install-ban').style.display='none';}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+// ── HELPERS ──────────────────────────────────────────
+function pad(n){return String(n).padStart(2,'0')}
+function parseLocalDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function fmtDate(d){return `${d.getDate()}.${pad(d.getMonth()+1)}.${d.getFullYear()}`}
+function fmtAmt(a,c){return parseFloat(a).toFixed(2)+' '+c}
+function todayStr(){return `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`}
+function getDates(t){
+  const dates=[];
+  const[sy,sm,sd]=t.start_date.split('-').map(Number);
+  const[ey,em,ed]=t.end_date.split('-').map(Number);
+  let d=new Date(sy,sm-1,sd);const end=new Date(ey,em-1,ed);
+  while(d<=end){
+    dates.push(`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`);
+    d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+  }
+  return dates;
+}
+function showStatus(msg,type='info'){
+  const el=document.getElementById('status');
+  el.textContent=msg;el.className=`status show ${type}`;
+  if(type!=='err')setTimeout(()=>{el.className='status'},3000);
+}
+function setSynced(ok){
+  document.getElementById('sync-dot').className='sync-dot'+(ok?' on':'');
+  document.getElementById('sync-txt').textContent=ok?'Senkronize':'Bağlantı hatası';
+}
+function showScreen(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+n).classList.add('active');}
+
+// ── AUTH ─────────────────────────────────────────────
+function switchAuth(tab){
+  document.getElementById('auth-login').style.display=tab==='login'?'block':'none';
+  document.getElementById('auth-register').style.display=tab==='register'?'block':'none';
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(tab==='login'&&i===0)||(tab==='register'&&i===1)));
+}
+async function doLogin(){
+  const email=document.getElementById('l-email').value.trim(),pass=document.getElementById('l-pass').value;
+  document.getElementById('login-err').textContent='';
+  const btn=document.getElementById('login-btn');btn.disabled=true;btn.textContent='Giriş yapılıyor...';
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+  btn.disabled=false;btn.textContent='Giriş Yap';
+  if(error){document.getElementById('login-err').textContent='E-posta veya şifre hatalı.';return;}
+  user=data.user;await loadProfile();startApp();
+}
+async function doRegister(){
+  const name=document.getElementById('r-name').value.trim(),city=document.getElementById('r-city').value.trim();
+  const email=document.getElementById('r-email').value.trim(),pass=document.getElementById('r-pass').value;
+  document.getElementById('reg-err').textContent='';document.getElementById('reg-ok').textContent='';
+  if(!name||!email||!pass){document.getElementById('reg-err').textContent='Tüm alanları doldurun.';return;}
+  if(pass.length<6){document.getElementById('reg-err').textContent='Şifre en az 6 karakter olmalı.';return;}
+  const btn=document.getElementById('reg-btn');btn.disabled=true;btn.textContent='Kaydediliyor...';
+  const {data,error}=await sb.auth.signUp({email,password:pass});
+  btn.disabled=false;btn.textContent='Kayıt Ol';
+  if(error){document.getElementById('reg-err').textContent=error.message;return;}
+  if(data.user){
+    await sb.from('profiles').insert([{id:data.user.id,display_name:name,city:city||null}]);
+    user=data.user;await loadProfile();startApp();
+  } else {
+    document.getElementById('reg-ok').textContent='Kayıt başarılı! Giriş yapabilirsiniz.';switchAuth('login');
+  }
+}
+async function doLogout(){await sb.auth.signOut();user=null;profile=null;tours=[];tips=[];coms=[];showScreen('auth');}
+
+// ── PROFILE ──────────────────────────────────────────
+async function loadProfile(){
+  if(!user)return;
+  const {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
+  profile=data;
+  if(data){
+    document.getElementById('user-badge').textContent=data.display_name;
+    document.getElementById('p-name').value=data.display_name||'';
+    document.getElementById('p-city').value=data.city||'';
+  }
+}
+async function saveProfile(){
+  const name=document.getElementById('p-name').value.trim(),city=document.getElementById('p-city').value.trim();
+  document.getElementById('prof-ok').textContent='';document.getElementById('prof-err').textContent='';
+  if(!name){document.getElementById('prof-err').textContent='Ad soyad boş olamaz.';return;}
+  const {error}=await sb.from('profiles').upsert([{id:user.id,display_name:name,city}]);
+  if(error){document.getElementById('prof-err').textContent='Hata: '+error.message;return;}
+  document.getElementById('user-badge').textContent=name;
+  document.getElementById('prof-ok').textContent='Profil güncellendi!';
+}
+async function changePass(){
+  const pass=document.getElementById('p-pass').value;
+  document.getElementById('pass-ok').textContent='';document.getElementById('pass-err').textContent='';
+  if(pass.length<6){document.getElementById('pass-err').textContent='Şifre en az 6 karakter olmalı.';return;}
+  const {error}=await sb.auth.updateUser({password:pass});
+  if(error){document.getElementById('pass-err').textContent='Hata: '+error.message;return;}
+  document.getElementById('pass-ok').textContent='Şifre güncellendi!';document.getElementById('p-pass').value='';
+}
+
+// ── DATA ─────────────────────────────────────────────
+function startApp(){
+  showScreen('app');loadAll();
+  sb.channel('changes')
+    .on('postgres_changes',{event:'*',schema:'public',table:'tours',filter:`user_id=eq.${user.id}`},()=>loadAll())
+    .on('postgres_changes',{event:'*',schema:'public',table:'tips',filter:`user_id=eq.${user.id}`},()=>loadAll())
+    .on('postgres_changes',{event:'*',schema:'public',table:'commissions',filter:`user_id=eq.${user.id}`},()=>loadAll())
+    .subscribe();
+}
+async function loadAll(){
+  const [tr,ti,co]=await Promise.all([
+    sb.from('tours').select('*').eq('user_id',user.id).order('start_date',{ascending:true}),
+    sb.from('tips').select('*').eq('user_id',user.id).order('date',{ascending:false}),
+    sb.from('commissions').select('*').eq('user_id',user.id).order('date',{ascending:false})
+  ]);
+  if(tr.error||ti.error||co.error){setSynced(false);return;}
+  tours=tr.data;
+  tips=ti.data;
+  coms=co.data.map(c=>({...c,received:c.received||false}));
+  setSynced(true);
+  updateTourSelects();
+  render();
+}
+
+function updateTourSelects(){
+  ['t-tour','c-tour'].forEach(sid=>{
+    const sel=document.getElementById(sid),val=sel.value;
+    sel.innerHTML='<option value="">Tura bağla (opsiyonel)</option>';
+    tours.forEach(t=>{
+      const o=document.createElement('option');o.value=t.id;
+      o.textContent=t.name+' ('+fmtDate(parseLocalDate(t.start_date))+')';
+      sel.appendChild(o);
+    });
+    sel.value=val;
+  });
+}
+
+// ── TABS ─────────────────────────────────────────────
+function switchTab(tab){
+  activeTab=tab;
+  ['tours','add','tips','commissions','summary'].forEach(t=>{
+    const el=document.getElementById('tab-'+t);if(el)el.className='tab'+(t===tab?' active':'');
+    const sec=document.getElementById('sec-'+t);if(sec)sec.style.display=t===tab?'block':'none';
+  });
+  if(tab==='summary')loadCurrency();
+}
+
+// ── TOUR CRUD ─────────────────────────────────────────
+async function addTour(){
+  const name=document.getElementById('f-name').value.trim();
+  const start=document.getElementById('f-start').value;
+  const end=document.getElementById('f-end').value;
+  const pax=parseInt(document.getElementById('f-pax').value)||0;
+  const price=parseFloat(document.getElementById('f-price').value)||0;
+  const currency=document.getElementById('f-currency').value;
+  const content=document.getElementById('f-content').value.trim();
+  const notes=document.getElementById('f-notes').value.trim();
+  if(!name||!start||!end){showStatus('Tur adı, başlangıç ve bitiş tarihi zorunludur.','err');return;}
+  if(start>end){showStatus('Başlangıç tarihi bitiş tarihinden önce olmalıdır.','err');return;}
+  const color=COLORS[tours.length%COLORS.length];
+  const btn=document.getElementById('add-btn');btn.disabled=true;btn.textContent='Kaydediliyor...';
+  const {error}=await sb.from('tours').insert([{id:Date.now(),name,start_date:start,end_date:end,pax,price,currency,location:content,notes,color,user_id:user.id,payment_received:false,commission_received:false}]);
+  btn.disabled=false;btn.textContent='+ Tur Ekle';
+  if(error){showStatus('Hata: '+error.message,'err');return;}
+  showStatus('Tur eklendi!','ok');
+  ['f-name','f-start','f-end','f-pax','f-price','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-content').value='';
+  switchTab('tours');await loadAll();
+}
+
+function openEditModal(id){
+  const t=tours.find(x=>x.id===id);if(!t)return;
+  editId=id;
+  document.getElementById('e-name').value=t.name;
+  document.getElementById('e-start').value=t.start_date;
+  document.getElementById('e-end').value=t.end_date;
+  document.getElementById('e-pax').value=t.pax||'';
+  document.getElementById('e-price').value=t.price||'';
+  document.getElementById('e-currency').value=t.currency||'EUR';
+  document.getElementById('e-content').value=t.location||'';
+  document.getElementById('e-notes').value=t.notes||'';
+  document.getElementById('edit-err').textContent='';
+  document.getElementById('edit-modal').style.display='flex';
+}
+function closeEditModal(){document.getElementById('edit-modal').style.display='none';editId=null;}
+async function saveEdit(){
+  const name=document.getElementById('e-name').value.trim();
+  const start=document.getElementById('e-start').value;
+  const end=document.getElementById('e-end').value;
+  if(!name||!start||!end){document.getElementById('edit-err').textContent='Zorunlu alanlar eksik.';return;}
+  if(start>end){document.getElementById('edit-err').textContent='Başlangıç tarihi bitiş tarihinden önce olmalıdır.';return;}
+  const btn=document.getElementById('save-edit-btn');btn.disabled=true;btn.textContent='Kaydediliyor...';
+  const {error}=await sb.from('tours').update({
+    name,start_date:start,end_date:end,
+    pax:parseInt(document.getElementById('e-pax').value)||0,
+    price:parseFloat(document.getElementById('e-price').value)||0,
+    currency:document.getElementById('e-currency').value,
+    location:document.getElementById('e-content').value.trim(),
+    notes:document.getElementById('e-notes').value.trim()
+  }).eq('id',editId).eq('user_id',user.id);
+  btn.disabled=false;btn.textContent='Kaydet';
+  if(error){document.getElementById('edit-err').textContent='Hata: '+error.message;return;}
+  closeEditModal();showStatus('Tur güncellendi!','ok');await loadAll();
+}
+async function deleteTour(id){
+  if(!confirm('Bu turu silmek istediğinize emin misiniz?'))return;
+  await sb.from('tours').delete().eq('id',id).eq('user_id',user.id);
+  if(selTourId===id){selTourId=null;document.getElementById('cal-detail').style.display='none';}
+  showStatus('Tur silindi.','ok');await loadAll();
+}
+async function togglePayment(id,field){
+  const t=tours.find(x=>x.id===id);if(!t)return;
+  const newVal=!t[field];
+  const {error}=await sb.from('tours').update({[field]:newVal}).eq('id',id).eq('user_id',user.id);
+  if(error){showStatus('Hata: '+error.message,'err');return;}
+  t[field]=newVal;
+  renderTours();renderCalDetail();renderSummary();
+}
+
+// ── TIP CRUD ──────────────────────────────────────────
+function autoTipDate(){
+  const tid=document.getElementById('t-tour').value;
+  if(tid){const t=tours.find(x=>x.id==tid);if(t)document.getElementById('t-date').value=t.start_date;}
+}
+async function addTip(){
+  const amount=parseFloat(document.getElementById('t-amount').value);
+  const currency=document.getElementById('t-currency').value;
+  const tourId=document.getElementById('t-tour').value;
+  const date=document.getElementById('t-date').value||(tourId?tours.find(t=>t.id==tourId)?.start_date:'');
+  const note=document.getElementById('t-note').value.trim();
+  if(!amount){showStatus('Miktar zorunludur.','err');return;}
+  if(!date&&!tourId){showStatus('Tarih veya tur seçiniz.','err');return;}
+  const finalDate=date||(tourId?tours.find(t=>t.id==tourId)?.start_date:todayStr());
+  const tourName=tourId?tours.find(t=>t.id==tourId)?.name||'':'';
+  const btn=document.getElementById('add-tip-btn');btn.disabled=true;btn.textContent='Kaydediliyor...';
+  const {error}=await sb.from('tips').insert([{id:Date.now(),user_id:user.id,amount,currency,date:finalDate,note,tour_id:tourId||null,tour_name:tourName}]);
+  btn.disabled=false;btn.textContent='+ Bahşiş Ekle';
+  if(error){showStatus('Hata: '+error.message,'err');return;}
+  showStatus('Bahşiş eklendi!','ok');
+  ['t-amount','t-note','t-date'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('t-tour').value='';
+  await loadAll();
+}
+async function deleteTip(id){await sb.from('tips').delete().eq('id',id).eq('user_id',user.id);await loadAll();}
+
+// ── COMMISSION CRUD ───────────────────────────────────
+function autoComDate(){
+  const cid=document.getElementById('c-tour').value;
+  if(cid){const t=tours.find(x=>x.id==cid);if(t)console.log('tour found',t);}
+}
+async function addCommission(){
+  const amount=parseFloat(document.getElementById('c-amount').value);
+  const currency=document.getElementById('c-currency').value;
+  const tourId=document.getElementById('c-tour').value;
+  const source=document.getElementById('c-source').value.trim();
+  const note=document.getElementById('c-note').value.trim();
+  if(!amount){showStatus('Miktar zorunludur.','err');return;}
+  const finalDate=tourId?tours.find(t=>t.id==tourId)?.start_date:todayStr();
+  const tourName=tourId?tours.find(t=>t.id==tourId)?.name||'':'';
+  const btn=document.getElementById('add-com-btn');btn.disabled=true;btn.textContent='Kaydediliyor...';
+  const {error}=await sb.from('commissions').insert([{id:Date.now(),user_id:user.id,amount,currency,date:finalDate,note,source,tour_id:tourId||null,tour_name:tourName,received:false}]);
+  btn.disabled=false;btn.textContent='+ Komisyon Ekle';
+  if(error){showStatus('Hata: '+error.message,'err');return;}
+  showStatus('Komisyon eklendi!','ok');
+  ['c-amount','c-source','c-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('c-tour').value='';
+  await loadAll();
+}
+async function deleteCommission(id){await sb.from('commissions').delete().eq('id',id).eq('user_id',user.id);await loadAll();}
+async function toggleComReceived(id){
+  const c=coms.find(x=>x.id===id);if(!c)return;
+  const newVal=!c.received;
+  const {error}=await sb.from('commissions').update({received:newVal}).eq('id',id).eq('user_id',user.id);
+  if(error){showStatus('Hata: '+error.message,'err');return;}
+  c.received=newVal;
+  renderCommissions();renderSummary();
+}
+
+// ── CALENDAR ─────────────────────────────────────────
+function changeMonth(dir){
+  viewMonth+=dir;
+  if(viewMonth>11){viewMonth=0;viewYear++;}
+  if(viewMonth<0){viewMonth=11;viewYear--;}
+  renderCalendar();
+}
+function renderCalendar(){
+  const months=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  document.getElementById('cal-title').textContent=months[viewMonth]+' '+viewYear;
+  const grid=document.getElementById('cal-grid');grid.innerHTML='';
+  ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].forEach(d=>{
+    const el=document.createElement('div');el.className='day-lbl';el.textContent=d;grid.appendChild(el);
+  });
+  const firstDay=new Date(viewYear,viewMonth,1);
+  let startDow=firstDay.getDay();startDow=(startDow===0?6:startDow-1);
+  const daysInMonth=new Date(viewYear,viewMonth+1,0).getDate();
+  for(let i=0;i<startDow;i++){const e=document.createElement('div');e.className='day-cell empty';grid.appendChild(e);}
+
+  // Build date map
+  const dateMap={};
+  tours.forEach(t=>{getDates(t).forEach(dt=>{if(!dateMap[dt])dateMap[dt]=[];dateMap[dt].push(t);});});
+
+  const tStr=todayStr();
+  for(let day=1;day<=daysInMonth;day++){
+    const ds=`${viewYear}-${pad(viewMonth+1)}-${pad(day)}`;
+    const toursOnDay=dateMap[ds]||[];
+    const isToday=ds===tStr;
+    const isSel=toursOnDay.some(t=>t.id===selTourId);
+    const cell=document.createElement('div');
+    let cls='day-cell';
+    if(isToday)cls+=' today';
+    if(toursOnDay.length)cls+=' has-tour clickable';
+    if(isSel)cls+=' selected';
+    cell.className=cls;
+    const num=document.createElement('div');num.className='day-num';num.textContent=day;cell.appendChild(num);
+    toursOnDay.forEach(t=>{
+      const pip=document.createElement('span');pip.className='tour-pip';
+      pip.style.background=t.color+'22';pip.style.color=t.color;pip.style.border=`0.5px solid ${t.color}55`;
+      pip.textContent=t.name;cell.appendChild(pip);
+    });
+    if(toursOnDay.length){
+      cell.addEventListener('click',()=>{
+        selTourId=(selTourId===toursOnDay[0].id)?null:toursOnDay[0].id;
+        renderCalendar();renderCalDetail();
+        if(selTourId)setTimeout(()=>document.getElementById('cal-detail')?.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+      });
+    }
+    grid.appendChild(cell);
+  }
+}
+
+function renderCalDetail(){
+  const el=document.getElementById('cal-detail');
+  if(!selTourId){el.style.display='none';return;}
+  const t=tours.find(x=>x.id===selTourId);
+  if(!t){el.style.display='none';return;}
+  el.style.display='block';
+  el.className='fade-in';
+  el.innerHTML=`
+    <div class="tour-item" style="border-color:var(--bl);border-width:2px;margin-bottom:0">
+      <div class="tour-item-hd">
+        <div class="tour-bar" style="background:${t.color}"></div>
+        <div class="tour-info">
+          <span class="tour-name">${t.name}</span>
+          <span class="tour-meta">${fmtDate(parseLocalDate(t.start_date))} → ${fmtDate(parseLocalDate(t.end_date))}</span>
+          ${t.pax?`<span class="tour-meta">${t.pax} kişi</span>`:''}
+          ${t.price?`<span class="tour-meta">${t.price} ${t.currency}</span>`:''}
+          ${t.location?`<span class="tour-content">${t.location}</span>`:''}
+          ${t.notes?`<span class="tour-meta">${t.notes}</span>`:''}
+        </div>
+        <div class="item-acts">
+          <button class="edit-btn" onclick="openEditModal(${t.id})">✏️</button>
+          <button class="del-btn" onclick="selTourId=null;document.getElementById('cal-detail').style.display='none';renderCalendar()">×</button>
+        </div>
+      </div>
+      <div class="pay-bar">
+        <div class="ptog ${t.payment_received?'pay-on':''}" onclick="togglePayment(${t.id},'payment_received')">
+          <span class="dot"></span> ${t.payment_received?'✓ Tur ödemesi alındı':'Tur ödemesi alındı mı?'}
+        </div>
+        <div class="ptog ${t.commission_received?'com-on':''}" onclick="togglePayment(${t.id},'commission_received')">
+          <span class="dot"></span> ${t.commission_received?'✓ Komisyon alındı':'Komisyon alındı mı?'}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── TOURS LIST ───────────────────────────────────────
+function setTV(v){
+  toursView=v;
+  ['all','month','year'].forEach(x=>{const el=document.getElementById('tv-'+x);if(el)el.className='tab'+(x===v?' active':'');});
+  renderTours();
+}
+function renderTours(){
+  document.getElementById('st-total').textContent=tours.length;
+  const allDates=new Set();tours.forEach(t=>getDates(t).forEach(d=>allDates.add(d)));
+  document.getElementById('st-days').textContent=allDates.size;
+  const ts=todayStr();
+  const remaining=new Set([...allDates].filter(d=>d>=ts));
+  document.getElementById('st-remain').textContent=remaining.size;
+
+  const curMonth=`${today.getFullYear()}-${pad(today.getMonth()+1)}`;
+  const curYear=String(today.getFullYear());
+  const visible=tours.filter(t=>{
+    if(toursView==='month')return t.start_date.slice(0,7)===curMonth||t.end_date.slice(0,7)===curMonth;
+    if(toursView==='year')return t.start_date.startsWith(curYear)||t.end_date.startsWith(curYear);
+    return true;
+  });
+
+  const el=document.getElementById('tours-list');
+  if(!visible.length){el.innerHTML='<div class="empty-msg">Bu dönemde tur yok.</div>';return;}
+  el.innerHTML='';
+  visible.slice().reverse().forEach(t=>{
+    const wrap=document.createElement('div');wrap.className='tour-item';
+    wrap.innerHTML=`
+      <div class="tour-item-hd">
+        <div class="tour-bar" style="background:${t.color}"></div>
+        <div class="tour-info">
+          <span class="tour-name">${t.name}</span>
+          <span class="tour-meta">${fmtDate(parseLocalDate(t.start_date))} → ${fmtDate(parseLocalDate(t.end_date))}</span>
+          ${t.pax?`<span class="tour-meta">${t.pax} kişi</span>`:''}
+          ${t.price?`<span class="tour-meta">${t.price} ${t.currency}</span>`:''}
+          ${t.location?`<span class="tour-content">${t.location}</span>`:''}
+          ${t.notes?`<span class="tour-meta">${t.notes}</span>`:''}
+        </div>
+        <div class="item-acts">
+          <button class="edit-btn" onclick="openEditModal(${t.id})">✏️</button>
+          <button class="del-btn" onclick="deleteTour(${t.id})">×</button>
+        </div>
+      </div>
+      <div class="pay-bar">
+        <div class="ptog ${t.payment_received?'pay-on':''}" onclick="togglePayment(${t.id},'payment_received')">
+          <span class="dot"></span> ${t.payment_received?'✓ Tur ödemesi alındı':'Tur ödemesi alındı mı?'}
+        </div>
+        <div class="ptog ${t.commission_received?'com-on':''}" onclick="togglePayment(${t.id},'commission_received')">
+          <span class="dot"></span> ${t.commission_received?'✓ Komisyon alındı':'Komisyon alındı mı?'}
+        </div>
+      </div>`;
+    el.appendChild(wrap);
+  });
+}
+
+// ── TIPS LIST ────────────────────────────────────────
+function renderTips(){
+  const el=document.getElementById('tips-list');
+  if(!tips.length){el.innerHTML='<div class="empty-msg">Henüz bahşiş eklenmemiş.</div>';return;}
+  el.innerHTML='';
+  tips.forEach(t=>{
+    const div=document.createElement('div');div.className='income-item';
+    div.innerHTML=`<div class="income-row">
+      <div class="income-dot" style="background:var(--pu)"></div>
+      <div class="income-info">
+        <span class="income-amt" style="color:var(--pu)">+${fmtAmt(t.amount,t.currency)}</span>
+        <span class="income-meta">${t.date}</span>
+        ${t.tour_name?`<span class="income-tour">${t.tour_name}</span>`:''}
+        ${t.note?`<span class="income-meta">${t.note}</span>`:''}
+      </div>
+      <button class="del-btn" onclick="deleteTip(${t.id})">×</button>
+    </div>`;
+    el.appendChild(div);
+  });
+}
+
+// ── COMMISSIONS LIST ─────────────────────────────────
+function renderCommissions(){
+  const el=document.getElementById('commissions-list');
+  if(!coms.length){el.innerHTML='<div class="empty-msg">Henüz komisyon eklenmemiş.</div>';return;}
+  el.innerHTML='';
+  coms.forEach(c=>{
+    const div=document.createElement('div');div.className='income-item';
+    div.innerHTML=`
+      <div class="income-row">
+        <div class="income-dot" style="background:var(--or)"></div>
+        <div class="income-info">
+          <span class="income-amt" style="color:var(--or)">+${fmtAmt(c.amount,c.currency)}</span>
+          <span class="income-meta">${c.date}</span>
+          ${c.tour_name?`<span class="income-tour">${c.tour_name}</span>`:''}
+          ${c.source?`<span class="income-meta">📍 ${c.source}</span>`:''}
+          ${c.note?`<span class="income-meta">${c.note}</span>`:''}
+        </div>
+        <button class="del-btn" onclick="deleteCommission(${c.id})">×</button>
+      </div>
+      <div class="income-tog-row">
+        <div class="ptog ${c.received?'com-on':''}" onclick="toggleComReceived(${c.id})">
+          <span class="dot"></span> ${c.received?'✓ Komisyon alındı':'Komisyon alındı mı?'}
+        </div>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+// ── SUMMARY ──────────────────────────────────────────
+function changeYear(dir){
+  showAll=false;sumYear+=dir;
+  document.getElementById('year-lbl').textContent=sumYear;
+  document.getElementById('all-btn').classList.remove('active');
+  renderSummary();
+}
+function toggleAllYears(){
+  showAll=!showAll;
+  document.getElementById('all-btn').classList.toggle('active',showAll);
+  document.getElementById('year-lbl').textContent=showAll?'Tümü':sumYear;
+  renderSummary();
+}
+
+function toTRY(amount,cur){
+  if(!amount)return 0;
+  if(cur==='TRY')return amount;
+  if(rates[cur+'_TRY'])return amount*rates[cur+'_TRY'];
+  if(rates['EUR_TRY']&&rates['EUR_'+cur])return(amount/rates['EUR_'+cur])*rates['EUR_TRY'];
+  return null;
+}
+function totalTRY(obj){
+  let s=0,ok=false;
+  Object.entries(obj).forEach(([c,a])=>{const v=toTRY(a,c);if(v!==null){s+=v;ok=true;}});
+  return ok?s:null;
+}
+function trySpan(v){return v!==null?`<br><span style="font-size:11px;opacity:.65">≈ ${Math.round(v).toLocaleString('tr-TR')} ₺</span>`:''}
+
+function renderSummary(){
+  const yf=s=>showAll||String(s).startsWith(String(sumYear));
+  const fTours=tours.filter(t=>yf(t.start_date));
+  const fTips=tips.filter(t=>yf(t.date));
+  const fComs=coms.filter(c=>yf(c.date));
+
+  const allCur=[...new Set([...fTips.map(t=>t.currency),...fComs.map(c=>c.currency),...fTours.map(t=>t.currency)])];
+  const tipByCur={},comByCur={},payByCur={};
+  fTips.forEach(t=>{tipByCur[t.currency]=(tipByCur[t.currency]||0)+parseFloat(t.amount);});
+  fComs.forEach(c=>{comByCur[c.currency]=(comByCur[c.currency]||0)+parseFloat(c.amount);});
+  fTours.filter(t=>t.payment_received&&t.price>0).forEach(t=>{payByCur[t.currency]=(payByCur[t.currency]||0)+parseFloat(t.price);});
+
+  const totByCur={};
+  allCur.forEach(c=>{const v=(tipByCur[c]||0)+(comByCur[c]||0)+(payByCur[c]||0);if(v>0)totByCur[c]=v;});
+  const fmt=obj=>{const lines=allCur.filter(c=>obj[c]).map(c=>`${obj[c].toFixed(2)} ${c}`);return lines.length?lines.join('<br>'):'—';};
+
+  const pendPay=fTours.filter(t=>!t.payment_received&&t.price>0).length;
+  const pendCom=coms.filter(c=>!c.received).length;
+
+  const el=document.getElementById('sum-stats');
+  el.innerHTML=`
+  <div class="stats stats-4">
+    <div class="sc green"><div class="sc-label">Tur Ödemeleri</div><div class="sc-val">${fmt(payByCur)}${trySpan(totalTRY(payByCur))}</div></div>
+    <div class="sc purple"><div class="sc-label">Bahşişler</div><div class="sc-val">${fmt(tipByCur)}${trySpan(totalTRY(tipByCur))}</div></div>
+    <div class="sc orange"><div class="sc-label">Komisyonlar</div><div class="sc-val">${fmt(comByCur)}${trySpan(totalTRY(comByCur))}</div></div>
+    <div class="sc blue"><div class="sc-label">Toplam Kazanç</div><div class="sc-val">${fmt(totByCur)}${trySpan(totalTRY(totByCur))}</div></div>
+  </div>
+  <div class="stats stats-4" style="margin-top:0">
+    <div class="sc ${pendPay>0?'red':''} clickable" onclick="showPending('pay')">
+      <div class="sc-label">Bekleyen Ödeme</div>
+      <div class="sc-val">${pendPay} tur</div>
+      <div class="sc-hint">detay için tıkla</div>
+    </div>
+    <div class="sc ${pendCom>0?'red':''} clickable" onclick="showPending('com')">
+      <div class="sc-label">Bekleyen Komisyon</div>
+      <div class="sc-val">${pendCom} adet</div>
+      <div class="sc-hint">detay için tıkla</div>
+    </div>
+    <div class="sc"><div class="sc-label">Toplam Tur</div><div class="sc-val">${fTours.length}</div></div>
+  </div>`;
+
+  // Monthly
+  const months=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const mdata={};
+  const addM=(k,bucket,cur,amt)=>{
+    if(!mdata[k])mdata[k]={tip:{},com:{},pay:{},tours:0,days:new Set()};
+    mdata[k][bucket][cur]=(mdata[k][bucket][cur]||0)+parseFloat(amt);
+  };
+  fTips.forEach(t=>addM(t.date.slice(0,7),'tip',t.currency,t.amount));
+  fComs.forEach(c=>addM(c.date.slice(0,7),'com',c.currency,c.amount));
+  fTours.forEach(t=>{
+    const k=t.start_date.slice(0,7);
+    if(!mdata[k])mdata[k]={tip:{},com:{},pay:{},tours:0,days:new Set()};
+    mdata[k].tours++;
+    getDates(t).forEach(d=>mdata[k].days.add(d));
+    if(t.payment_received&&t.price>0)addM(k,'pay',t.currency,t.price);
+  });
+
+  const mel=document.getElementById('monthly-list');
+  const keys=Object.keys(mdata).sort().reverse();
+  if(!keys.length){mel.innerHTML='<div class="empty-msg">Henüz veri yok.</div>';return;}
+  mel.innerHTML='';
+  keys.forEach(k=>{
+    const d=mdata[k];
+    const[yr,mo]=k.split('-');
+    const title=months[parseInt(mo)-1]+' '+yr;
+    const allC=[...new Set([...Object.keys(d.tip),...Object.keys(d.com),...Object.keys(d.pay)])];
+    const fmtM=obj=>allC.filter(c=>obj[c]).map(c=>obj[c].toFixed(2)+' '+c).join(', ')||'—';
+    const totM={};allC.forEach(c=>{const v=(d.tip[c]||0)+(d.com[c]||0)+(d.pay[c]||0);if(v)totM[c]=v;});
+    const totStr=Object.entries(totM).map(([c,v])=>v.toFixed(2)+' '+c).join(', ')||'—';
+    const tryTot=(()=>{let s=0,ok=false;allC.forEach(c=>{const v=toTRY(totM[c],c);if(v!==null){s+=v;ok=true;}});return ok?` <span style="opacity:.6;font-weight:400">≈ ${Math.round(s).toLocaleString('tr-TR')} ₺</span>`:''})();
+    const card=document.createElement('div');card.className='month-card';
+    card.innerHTML=`
+      <div class="month-hd">
+        <span class="month-title">${title}</span>
+        <span class="month-sub">${d.tours} tur · ${d.days.size} gün</span>
+      </div>
+      <div class="month-grid">
+        <div class="month-stat"><div class="month-stat-lbl">Tur Ödemesi</div><div class="month-stat-val" style="color:var(--gr)">${fmtM(d.pay)}</div></div>
+        <div class="month-stat"><div class="month-stat-lbl">Bahşiş</div><div class="month-stat-val" style="color:var(--pu)">${fmtM(d.tip)}</div></div>
+        <div class="month-stat"><div class="month-stat-lbl">Komisyon</div><div class="month-stat-val" style="color:var(--or)">${fmtM(d.com)}</div></div>
+      </div>
+      <div class="month-total">Toplam: ${totStr}${tryTot}</div>`;
+    mel.appendChild(card);
+  });
+}
+
+// ── PENDING MODAL ────────────────────────────────────
+function showPending(type){
+  const isPay=type==='pay';
+  document.getElementById('pend-title').textContent=isPay?'Bekleyen Ödemeler':'Bekleyen Komisyonlar';
+  const listEl=document.getElementById('pend-list');listEl.innerHTML='';
+  if(isPay){
+    const list=tours.filter(t=>!t.payment_received&&t.price>0);
+    if(!list.length){listEl.innerHTML='<div class="empty-msg">Bekleyen ödeme yok! 🎉</div>';}
+    else list.forEach(t=>{
+      const div=document.createElement('div');div.className='pend-item';div.id='pi-'+t.id;
+      div.innerHTML=`
+        <div style="width:10px;height:10px;border-radius:50%;background:${t.color};flex-shrink:0"></div>
+        <div class="pend-info">
+          <div class="pend-name">${t.name}</div>
+          <div class="pend-meta">${fmtDate(parseLocalDate(t.start_date))} → ${fmtDate(parseLocalDate(t.end_date))}${t.pax?' · '+t.pax+' kişi':''}</div>
+        </div>
+        <div class="pend-price">${t.price} ${t.currency}</div>
+        <button class="ptog pend-btn" onclick="markTourPaid(${t.id},this)">✓ Alındı</button>`;
+      listEl.appendChild(div);
+    });
+  } else {
+    const list=coms.filter(c=>!c.received);
+    if(!list.length){listEl.innerHTML='<div class="empty-msg">Bekleyen komisyon yok! 🎉</div>';}
+    else list.forEach(c=>{
+      const div=document.createElement('div');div.className='pend-item';div.id='pc-'+c.id;
+      div.innerHTML=`
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--or);flex-shrink:0"></div>
+        <div class="pend-info">
+          <div class="pend-name">${c.tour_name||'Bağımsız komisyon'}</div>
+          <div class="pend-meta">${c.date}${c.source?' · '+c.source:''}${c.note?' · '+c.note:''}</div>
+        </div>
+        <div class="pend-price">${fmtAmt(c.amount,c.currency)}</div>
+        <button class="ptog pend-btn" onclick="markComPaid(${c.id},this)">✓ Alındı</button>`;
+      listEl.appendChild(div);
+    });
+  }
+  document.getElementById('pend-modal').style.display='flex';
+}
+
+async function markTourPaid(id,btn){
+  btn.disabled=true;btn.textContent='...';
+  const {error}=await sb.from('tours').update({payment_received:true}).eq('id',id).eq('user_id',user.id);
+  if(error){btn.disabled=false;btn.textContent='✓ Alındı';return;}
+  const t=tours.find(x=>x.id===id);if(t)t.payment_received=true;
+  const item=document.getElementById('pi-'+id);
+  if(item){item.style.opacity='0';item.style.transition='opacity .3s';setTimeout(()=>item.remove(),300);}
+  renderTours();renderCalDetail();renderSummary();
+  setTimeout(()=>{const l=document.getElementById('pend-list');if(l&&!l.children.length)l.innerHTML='<div class="empty-msg">Bekleyen ödeme yok! 🎉</div>';},350);
+}
+async function markComPaid(id,btn){
+  btn.disabled=true;btn.textContent='...';
+  const {error}=await sb.from('commissions').update({received:true}).eq('id',id).eq('user_id',user.id);
+  if(error){btn.disabled=false;btn.textContent='✓ Alındı';return;}
+  const c=coms.find(x=>x.id===id);if(c)c.received=true;
+  const item=document.getElementById('pc-'+id);
+  if(item){item.style.opacity='0';item.style.transition='opacity .3s';setTimeout(()=>item.remove(),300);}
+  renderCommissions();renderSummary();
+  setTimeout(()=>{const l=document.getElementById('pend-list');if(l&&!l.children.length)l.innerHTML='<div class="empty-msg">Bekleyen komisyon yok! 🎉</div>';},350);
+}
+
+// ── CURRENCY ─────────────────────────────────────────
+async function loadCurrency(){
+  const grid=document.getElementById('cur-grid');
+  try{
+    const r=await fetch('https://api.frankfurter.app/latest?from=EUR&to=TRY,USD,GBP');
+    const d=await r.json();
+    const r2=await fetch('https://api.frankfurter.app/latest?from=USD&to=TRY,EUR,GBP');
+    const d2=await r2.json();
+    rates={'EUR_TRY':d.rates.TRY,'EUR_USD':d.rates.USD,'EUR_GBP':d.rates.GBP,'USD_TRY':d2.rates.TRY,'USD_EUR':d2.rates.EUR,'GBP_TRY':d.rates.TRY/d.rates.GBP};
+    const pairs=[['EUR','TRY',rates['EUR_TRY']],['USD','TRY',rates['USD_TRY']],['GBP','TRY',rates['GBP_TRY']],['EUR','USD',rates['EUR_USD']]];
+    grid.innerHTML=pairs.map(([f,t,r])=>`<div class="cur-row"><span class="cur-pair">${f} → ${t}</span><span class="cur-rate">${r.toFixed(2)}</span></div>`).join('');
+    document.getElementById('cur-upd').textContent='Son güncelleme: '+new Date().toLocaleTimeString('tr-TR');
+    updateConv();
+    renderSummary();// re-render with rates
+  }catch(e){grid.innerHTML='<span style="font-size:13px;color:var(--tx3)">Kurlar alınamadı</span>';}
+}
+function updateConv(){
+  const amt=parseFloat(document.getElementById('cv-amt')?.value)||0;
+  const from=document.getElementById('cv-from')?.value;
+  const to=document.getElementById('cv-to')?.value;
+  const res=document.getElementById('cv-result');if(!res)return;
+  if(from===to){res.textContent=amt.toFixed(2)+' '+to;return;}
+  const key=from+'_'+to,key2=to+'_'+from;
+  let rate=rates[key]?rates[key]:rates[key2]?1/rates[key2]:null;
+  res.textContent=rate?(amt*rate).toFixed(2)+' '+to:'—';
+}
+
+// ── DATE PICKER ───────────────────────────────────────
+function onStartChange(){
+  const sv=document.getElementById('f-start').value;
+  if(sv){
+    const endEl=document.getElementById('f-end');
+    endEl.min=sv;
+    if(!endEl.value||endEl.value<sv)endEl.value=sv;
+    setTimeout(()=>{endEl.focus();try{endEl.showPicker();}catch(e){}},1000);
+  }
+}
+
+// ── RENDER ALL ────────────────────────────────────────
+function render(){
+  renderCalendar();
+  renderCalDetail();
+  renderTours();
+  renderTips();
+  renderCommissions();
+  renderSummary();
+}
+
+// ── INIT ─────────────────────────────────────────────
+sb.auth.getSession().then(({data})=>{
+  if(data.session){user=data.session.user;loadProfile().then(()=>startApp());}
+});
+sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')showScreen('auth');});
+</script>
+</body>
+</html>
